@@ -3,7 +3,7 @@
 ---
 documentation:
   description: |
-    Test recipe for OBS, no proprocessor or diagnostics are applied,
+    Test recipe for OBS, no preprocessor or diagnostics are applied,
     just to check correct reading of the CMORized data.
 
   title: Recipe to test run all obs cmorizers.
@@ -47,17 +47,32 @@ diagnostics:
          mip: cfMon, tier: 2, start_year: 2007, end_year: 2015}
     scripts: null
 
+  CarboScope:
+    description: Jena CarboScope check
+    variables:
+      nbp:
+        mip: Lmon
+      fgco2:
+        mip: Omon
+    additional_datasets:
+      - {dataset: CarboScope, project: OBS6, tier: 2, type: reanaly,
+         version: v2026, start_year: 1954, end_year: 2025}
+    scripts: null
 
   CERES-EBAF:
     description: CERES-EBAF check
     variables:
       rlut:
       rlutcs:
+      rsdt:
       rsut:
       rsutcs:
+      rtmt:
+      rtnt:
+        derive: true
     additional_datasets:
       - {dataset: CERES-EBAF, project: OBS, mip: Amon, tier: 2,
-         type: sat, version: Ed4.1, start_year: 2001, end_year: 2021}
+         type: sat, version: Ed4.2.1, start_year: 2001, end_year: 2024}
     scripts: null
 
 
@@ -85,7 +100,7 @@ diagnostics:
         mip: Amon
         additional_datasets:
         - {dataset: CRU, project: OBS, tier: 2, type: reanaly,
-        version: TS4.02, start_year: 1901, end_year: 2017}
+          version: TS4.02, start_year: 1901, end_year: 2017}
         - {dataset: CRU, project: OBS6, tier: 2, type: reanaly,
           version: TS4.07, start_year: 1901, end_year: 2021}
       tasmin:
@@ -177,6 +192,19 @@ diagnostics:
     scripts: null
 
 
+  EN4:
+    description: EN4 check
+    variables:
+      thetao:
+      so:
+      tos:
+      sos:
+    additional_datasets:
+      - {dataset: EN4, project: OBS6, mip: Omon, type: reanaly,
+         version: 4.2.2, tier: 2, start_year: 1900, end_year: 2024}
+    scripts: null
+
+
   Eppley-VGPM-MODIS:
     description: Eppley-VGPM-MODIS check
     variables:
@@ -188,17 +216,56 @@ diagnostics:
 
 
   ESACCI-AEROSOL:
-    description: ESACCI-AEROSOL check
+    description: ESACCI-AEROSOL AATSR/ATSR2 and SLSTR daily & monthly data check
     variables:
-      abs550aer:
+      abs550aer: &var_aermon
+        frequency: mon
+        additional_datasets:
+          - {dataset: ESACCI-AEROSOL, project: OBS, mip: aero, tier: 2,
+             type: sat, version: AATSR-SU-v4.3-MONTHLY, start_year: 1997, end_year: 2011}
       od550aer:
+        <<: *var_aermon
+        additional_datasets:
+          - {dataset: ESACCI-AEROSOL, project: OBS, mip: aero, tier: 2,
+             type: sat, version: SLSTR-SU-v1.12-MONTHLY, start_year: 2017, end_year: 2022}
       od550aerStderr:
+        <<: *var_aermon
       od550lt1aer:
+        <<: *var_aermon
+        additional_datasets:
+          - {dataset: ESACCI-AEROSOL, project: OBS, mip: aero, tier: 2,
+             type: sat, version: SLSTR-SU-v1.12-MONTHLY, start_year: 2017, end_year: 2022}
       od870aer:
+        <<: *var_aermon
       od870aerStderr:
-    additional_datasets:
-      - {dataset: ESACCI-AEROSOL, project: OBS, mip: aero, tier: 2,
-         type: sat, version: SU-v4.21, start_year: 1997, end_year: 2011}
+        <<: *var_aermon
+      abs550aer_day: &var_aerday
+        short_name: abs550aer
+        frequency: day
+        additional_datasets:
+          - {dataset: ESACCI-AEROSOL, project: OBS, mip: aero, tier: 2,
+             type: sat, version: AATSR-SU-v4.3-DAILY, start_year: 1997, end_year: 2011}
+      od550aer_day:
+        <<: *var_aerday
+        short_name: od550aer
+        additional_datasets:
+          - {dataset: ESACCI-AEROSOL, project: OBS, mip: aero, tier: 2,
+             type: sat, version: SLSTR-SU-v1.12-DAILY, start_year: 2017, end_year: 2022}
+      od550aerStderr_day:
+        <<: *var_aerday
+        short_name: od550aerStderr
+      od550lt1aer_day:
+        <<: *var_aerday
+        short_name: od550lt1aer
+        additional_datasets:
+          - {dataset: ESACCI-AEROSOL, project: OBS, mip: aero, tier: 2,
+             type: sat, version: SLSTR-SU-v1.12-DAILY, start_year: 2017, end_year: 2022}
+      od870aer_day:
+        <<: *var_aerday
+        short_name: od870aer
+      od870aerStderr_day:
+        <<: *var_aerday
+        short_name: od870aerStderr
     scripts: null
 
 
@@ -331,6 +398,10 @@ diagnostics:
         additional_datasets:
           - {dataset: ESACCI-OZONE, project: OBS, mip: Amon, tier: 2,
              type: sat, version: L3, start_year: 1997, end_year: 2010}
+          - {dataset: ESACCI-OZONE, project: OBS6, mip: AERmon, tier: 2,
+             type: sat, version: L3-GTO-ECV, start_year: 1995, end_year: 2023}
+          - {dataset: ESACCI-OZONE, project: OBS6, mip: AERmon, tier: 2,
+             type: sat, version: L3-IASI, start_year: 2008, end_year: 2023}
       tozStderr:
         additional_datasets:
           - {dataset: ESACCI-OZONE, project: OBS, mip: Amon, tier: 2,
@@ -343,14 +414,14 @@ diagnostics:
         additional_datasets:
           - {dataset: ESACCI-OZONE, project: OBS, mip: Amon, tier: 2,
              type: sat, version: L3, start_year: 2007, end_year: 2008}
-      toz:
-        additional_datasets:
-          - {dataset: ESACCI-OZONE, project: OBS6, mip: AERmon, tier: 2,
-             type: sat, version: L3, start_year: 1995, end_year: 2023}
       o3:
         additional_datasets:
           - {dataset: ESACCI-OZONE, project: OBS6, mip: AERmon, tier: 2,
-             type: sat, version: L3, start_year: 1984, end_year: 2022}
+             type: sat, version: L3-SAGE-OMPS, start_year: 1984, end_year: 2022}
+          - {dataset: ESACCI-OZONE, project: OBS6, mip: AERmon, tier: 2,
+             type: sat, version: L3-MEGRIDOP, start_year: 2001, end_year: 2022}
+          - {dataset: ESACCI-OZONE, project: OBS6, mip: AERmon, tier: 2,
+             type: sat, version: L3-IASI, start_year: 2008, end_year: 2023}
     scripts: null
 
   ESACCI-SEAICE:
@@ -384,6 +455,18 @@ diagnostics:
          type: reanaly, version: fv2.31, start_year: 2010, end_year: 2018}
     scripts: null
 
+  ESACCI-SNOW:
+    description: ESACCI-SNOW check
+    variables:
+      snc:
+        start_year: 1982
+        end_year: 2018
+      snw:
+        start_year: 1979
+        end_year: 2019
+    additional_datasets:
+      - {dataset: ESACCI-SNOW, project: OBS6, mip: day, tier: 2, type: sat, version: v2.0}
+    scripts: null
 
   ESACCI-SOILMOISTURE:
     description: ESACCI-SOILMOISTURE check
@@ -523,6 +606,37 @@ diagnostics:
          type: clim, version: v2.2016b, start_year: 2000, end_year: 2000}
     scripts: null
 
+  GLORYS12V1:
+    description: GLORYS12V1 check
+    variables:
+      uo:
+        mip: Omon
+      vo:
+        mip: Omon
+      thetao:
+        mip: Omon
+      so:
+        mip: Omon
+      zos:
+        mip: Omon
+      mlotst:
+        mip: Omon
+      tob:
+        mip: Omon
+      siconc:
+        mip: SImon
+      sithick:
+        mip: SImon
+      siu:
+        mip: SImon
+      siv:
+        mip: SImon
+      thkcello:
+        mip: Ofx
+    additional_datasets:
+      - {dataset: GLORYS12V1, project: OBS6, tier: 2, type: reanaly,
+         version: v202311, start_year: 1993, end_year: 2025}
+    scripts: null
 
   GPCC:
     description: GPCC check
@@ -552,7 +666,7 @@ diagnostics:
     variables:
       pr:
     additional_datasets:
-      - {dataset: GPCP-SG, project: OBS, mip: Amon, tier: 2, type: atmos,
+      - {dataset: GPCP-SG, project: OBS, mip: Amon, tier: 2, type: sat,
          version: 2.3, start_year: 1979, end_year: 2022}
     scripts: null
 
@@ -693,7 +807,7 @@ diagnostics:
       wap:
     additional_datasets:
       - {dataset: JRA-55, project: OBS6, mip: Amon, tier: 2,
-         type: reanaly, version: 1, start_year: 1958, end_year: 2022}
+         type: reanaly, version: 1, start_year: 1958, end_year: 2023}
     scripts: null
 
   Kadow2020:
@@ -873,7 +987,7 @@ diagnostics:
     variables:
       ch4s:
     additional_datasets:
-      - {dataset: NOAA-GML-SURFACE-FLASK-CH4, project: OBS6, mip: Amon, type: atmos, version: 1, tier: 2,
+      - {dataset: NOAA-GML-SURFACE-FLASK-CH4, project: OBS6, mip: Amon, type: ground, version: 1, tier: 2,
          start_year: 1983}
     scripts: null
 
@@ -882,7 +996,7 @@ diagnostics:
     variables:
       co2s:
     additional_datasets:
-      - {dataset: NOAA-GML-SURFACE-FLASK-CO2, project: OBS6, mip: Amon, type: atmos, version: 1, tier: 2,
+      - {dataset: NOAA-GML-SURFACE-FLASK-CO2, project: OBS6, mip: Amon, type: ground, version: 1, tier: 2,
          start_year: 1968}
     scripts: null
 
@@ -891,7 +1005,7 @@ diagnostics:
     variables:
       n2os:
     additional_datasets:
-      - {dataset: NOAA-GML-SURFACE-FLASK-N2O, project: OBS6, mip: Amon, type: atmos, version: 1, tier: 2,
+      - {dataset: NOAA-GML-SURFACE-FLASK-N2O, project: OBS6, mip: Amon, type: ground, version: 1, tier: 2,
          start_year: 1997}
     scripts: null
 
@@ -900,7 +1014,7 @@ diagnostics:
     variables:
       ch4s:
     additional_datasets:
-      - {dataset: NOAA-MBL-CH4, project: OBS6, mip: Amon, type: atmos, version: 1.0, tier: 2,
+      - {dataset: NOAA-MBL-CH4, project: OBS6, mip: Amon, type: ground, version: 1.0, tier: 2,
          start_year: 1983, end_year: 2023}
     scripts: null
 
@@ -1107,7 +1221,7 @@ diagnostics:
         mip: Oyr
     additional_datasets:
       - {dataset: WOA, project: OBS6, tier: 2,
-         type: clim, version: 2018, start_year: 2000, end_year: 2000}
+         type: clim, version: 2023, start_year: 2000, end_year: 2000}
       - {dataset: WOA, project: OBS, tier: 2,
          type: clim, version: 2013v2, start_year: 2000, end_year: 2000}
     scripts: null
@@ -1133,7 +1247,7 @@ diagnostics:
     variables:
       od440aer:
     additional_datasets:
-      - {dataset: AERONET, project: OBS6, mip: AERmon, tier: 3, type: atmos, version: 20250823}
+      - {dataset: AERONET, project: OBS6, mip: AERmon, tier: 3, type: ground, version: 20250823}
     scripts: null
 
   ANUClimate:
@@ -1196,8 +1310,8 @@ diagnostics:
     variables:
       cli:
     additional_datasets:
-      - {dataset: CALIPSO-ICECLOUD, project: OBS, type: sat, version: 1-00,
-         mip: Amon, tier: 3, start_year: 2007, end_year: 2015}
+      - {dataset: CALIPSO-ICECLOUD, project: OBS, type: sat, version: 2-00,
+         mip: Amon, tier: 3, start_year: 2007, end_year: 2022}
     scripts: null
 
   CAMS:
@@ -1362,16 +1476,14 @@ diagnostics:
     description: CLARA-AVHRR check
     variables:
       clt:
-        mip: Amon
       clivi:
-        mip: Amon
       clwvi:
-        mip: Amon
       lwp:
-        mip: Amon
     additional_datasets:
-      - {dataset: CLARA-AVHRR, project: OBS, tier: 3,
-         type: sat, version: V002-01, start_year: 1982, end_year: 2018}
+      - {dataset: CLARA-AVHRR, project: OBS6, tier: 3,
+         type: sat, version: A3-DAILY, mip: CFday, start_year: 2020, end_year: 2020}
+      - {dataset: CLARA-AVHRR, project: OBS6, tier: 3,
+         type: sat, version: A3-MONTHLY, mip: Amon, start_year: 1979, end_year: 2020}
     scripts: null
 
 
@@ -1844,7 +1956,7 @@ diagnostics:
       wetlandFrac:
     additional_datasets:
       - {dataset: GLWD, project: OBS6, mip: Emon, tier: 2,
-         type: land, version: '2.0', start_year: 2002, end_year: 2002}
+         type: sat, version: '2.0', start_year: 2002, end_year: 2002}
     scripts: null
 
 

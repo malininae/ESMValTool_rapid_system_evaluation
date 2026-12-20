@@ -21,13 +21,12 @@ as used in the various
 
 .. note::
 
-    CORDEX support is still
-    work in progress.
-    Contributions, in the form of
-    :ref:`pull request reviews <reviewing>` or
-    :ref:`pull requests <esmvalcore:contributing>`
-    are most welcome. We are particularly interested in contributions from
-    people with good understanding of the CORDEX project and its standards.
+    CORDEX support is `in progress <https://github.com/orgs/ESMValGroup/projects/33>`_:
+    many preprocessor functions are available for use with CORDEX data, but not
+    all of them work with the CORDEX grids yet.
+    An example workflow for CORDEX-CMIP5 EUR-11 models is described in the
+    :ref:`perfmetrics documentation <nml_perfmetrics>`.
+    Contributions improving CORDEX data handling and coverage are welcome.
 
 This section provides an introduction to getting (access to) climate data
 for use with ESMValTool.
@@ -44,7 +43,7 @@ but many more exist around the world.
 
 If you do not have access to such a facility through your institute or the
 project you are working on, you can request access by applying for the
-`ENES Climate Analytics Service <https://is.enes.org/sdm-climate-analytics-data/>`.
+`ENES Climate Analytics Service <https://is.enes.org/sdm-climate-analytics-data/>`__.
 
 If the options above are not available to you, ESMValTool also offers a feature
 to make it easy to download CMIP6, CMIP5, CMIP3, CORDEX, and obs4MIPs from ESGF.
@@ -66,18 +65,9 @@ ESMValTool can automatically download any required data that is available on
 ESGF.
 This is the recommended approach for first-time users to obtain some data for
 running ESMValTool.
-For example, run
-
-.. code-block:: bash
-
-    esmvaltool run --search_esgf=when_missing examples/recipe_python.yml
-
-to run the default example recipe and automatically download the required data
-to the directory ``~/climate_data``.
-The data only needs to be downloaded once, every following run will reuse
-previously downloaded data stored in this directory.
-See :ref:`esmvalcore:config-esgf` for a more in depth explanation and the
-available configuration options.
+See the section on configuring :ref:`esmvalcore:config-data-sources` for
+details on how to configure ESMValTool to download data from ESGF using
+`intake-esgf <https://intake-esgf.readthedocs.io>`__.
 
 Alternatively, you can use an external tool called
 `esgpull <https://github.com/ESGF/esgf-download>`__
@@ -90,8 +80,8 @@ Observations
 ============
 
 Observational and reanalysis products in the standard CF/CMOR format used in
-CMIP and required by ESMValTool are available via the obs4MIPs and ana4mips
-projects at the ESGF (e.g., https://esgf-data.dkrz.de/projects/esgf-dkrz/).
+CMIP and required by ESMValTool are available via the obs4MIPs and ana4MIPs
+projects hosted by ESGF (e.g., https://pcmdi.github.io/obs4MIPs/).
 Their use is strongly recommended, when possible.
 
 Other datasets not available in these archives can be obtained by the user from
@@ -115,13 +105,12 @@ Tiers
 
 All observational datasets are grouped into in three tiers:
 
-* **Tier 1**: obs4mips and ana4mips datasets. These datasets are publicly and freely available without any license restrictions. These datasets do not need any reformatting and can be used as is with ESMValTool.
+* **Tier 1**: obs4MIPs and ana4MIPs datasets. These datasets are publicly and freely available without any license restrictions. These datasets do not need any reformatting and can be used as is with ESMValTool.
 * **Tier 2** other freely available datasets that are not obs4mips. There are no license restrictions. These datasets need to be reformatted to be used with ESMValTool ('CMORization', see above).
 * **Tier 3** restricted datasets. Datasets which require registration to be downloaded or that can only be obtained upon request from the respective authors. License restrictions do not allow us to redistribute Tier 3 datasets. The data have to be obtained and reformatted by the user ('CMORization', see above).
 
-[!NOTE]
-.. _tier3_note:
-For some of the Tier 3 datasets, we obtained permission from the dataset providers to share the data among ESMValTool users on HPC systems. These Tier 3 datasets are marked with an asterisk in the table in section :ref:`supported datasets below<supported_datasets>`.
+.. note::
+    For some of the Tier 3 datasets, we obtained permission from the dataset providers to share the data among ESMValTool users on HPC systems. These Tier 3 datasets are marked with an asterisk in the table in section :ref:`supported datasets below<supported_datasets>`.
 
 An overview of the Tier 2 and Tier 3 datasets for which a CMORizing script is available in ESMValTool v2.0 is given in section :ref:`supported datasets below<supported_datasets>`.
 
@@ -171,7 +160,10 @@ Datasets for which auto-download is supported can be downloaded with:
 
 .. code-block:: bash
 
-    esmvaltool data download --config_file [CONFIG_FILE] [DATASET_LIST]
+    esmvaltool data download --original-data-dir ~/RAWOBS [DATASET_LIST]
+
+where the ``--original-data-dir`` option specifies a directory where the orignal
+data will be stored, ``~/RAWOBS`` in this example but it can be chosen freely.
 
 Note that all Tier3 and some Tier2 datasets for which auto-download is supported
 will require an authentication. In such cases enter your credentials in your
@@ -204,13 +196,14 @@ To CMORize one or more datasets, run:
 
 .. code-block:: bash
 
-    esmvaltool data format --config_file [CONFIG_FILE] [DATASET_LIST]
+    esmvaltool data format --original-data-dir ~/RAWOBS [DATASET_LIST]
 
-The ``rootpath`` to the raw data to be CMORized must be specified in the
-:ref:`configuration <esmvalcore:config_options>` as ``RAWOBS``.
-Within this path, the data are expected to be organized in subdirectories
+where the ``--original-data-dir`` option specifies a directory where the orignal
+data is stored, ``~/RAWOBS`` in this example but it can be chosen freely.
+
+Within the directory pointed to by ``--original-data-dir``, the data are expected to be organized in subdirectories
 corresponding to the data tier: Tier2 for freely-available datasets (other than
-obs4MIPs and ana4mips) and Tier3 for restricted datasets (i.e., dataset which
+obs4MIPs and ana4MIPs) and Tier3 for restricted datasets (i.e., dataset which
 requires a registration to be retrieved or provided upon request to the
 respective contact or PI).
 The CMORization follows the `CMIP5 CMOR tables
@@ -219,17 +212,32 @@ The CMORization follows the `CMIP5 CMOR tables
 respectively.
 The resulting output is saved in the output_dir, again following the Tier
 structure.
-The output file names follow the definition given in :ref:`config-developer
-file <esmvalcore:config-developer>` for the ``OBS`` project:
+The output file names follow the convention:
 
 .. code-block::
 
     [project]_[dataset]_[type]_[version]_[mip]_[short_name]_YYYYMM_YYYYMM.nc
 
-where ``project`` may be OBS (CMIP5 format) or OBS6 (CMIP6 format), ``type``
-may be ``sat`` (satellite data), ``reanaly`` (reanalysis data),
-``ground`` (ground observations), ``clim`` (derived climatologies),
-``campaign`` (aircraft campaign).
+where ``project`` may be OBS (CMIP5 format) or OBS6 (CMIP6 format), and
+``type`` is one of the values in the table below.
+
+.. _observation_types:
+
+.. list-table:: Types of observational datasets
+   :header-rows: 1
+
+   * - Type
+     - Description
+   * - ``sat``
+     - Satellite data
+   * - ``reanaly``
+     - Reanalysis data
+   * - ``ground``
+     - Ground observations
+   * - ``clim``
+     - Derived climatologies
+   * - ``campaign``
+     - Aircraft campaign
 
 At the moment, ``esmvaltool data format`` supports Python and NCL scripts.
 
@@ -263,6 +271,8 @@ A list of the datasets for which a CMORizers is available is provided in the fol
 +----------------------------------------+------------------------------------------------------------------------------------------------------+------+-----------------+
 | CAMS [#note5]_                         | nbp (Lmon), fgco2 (Omon)                                                                             |   3  | Python          |
 +----------------------------------------+------------------------------------------------------------------------------------------------------+------+-----------------+
+| CarboScope                             | nbp (Lmon), fgco2 (Omon)                                                                             |   2  | Python          |
++----------------------------------------+------------------------------------------------------------------------------------------------------+------+-----------------+
 | CDS-SATELLITE-ALBEDO [#note5]_         | bdalb (Lmon), bhalb (Lmon)                                                                           |   3  | Python          |
 +----------------------------------------+------------------------------------------------------------------------------------------------------+------+-----------------+
 | CDS-SATELLITE-LAI-FAPAR [#note5]_      | fapar (Lmon), lai (Lmon)                                                                             |   3  | Python          |
@@ -280,7 +290,7 @@ A list of the datasets for which a CMORizers is available is provided in the fol
 | CERES-SYN1deg                          | rlds, rldscs, rlus, rluscs, rlut, rlutcs, rsds, rsdscs, rsus, rsuscs, rsut, rsutcs (3hr)             |   3  | NCL             |
 |                                        | rlds, rldscs, rlus, rlut, rlutcs, rsds, rsdt, rsus, rsut, rsutcs (Amon)                              |      |                 |
 +----------------------------------------+------------------------------------------------------------------------------------------------------+------+-----------------+
-| CLARA-AVHRR                            | clt, clivi, clwvi, lwp (Amon)                                                                        |   3  | NCL             |
+| CLARA-AVHRR                            | clt, clivi, clwvi, lwp (Amon, CFday)                                                                 |   3  | Python          |
 +----------------------------------------+------------------------------------------------------------------------------------------------------+------+-----------------+
 | CLOUDSAT-L2                            | clw, clivi, clwvi, lwp (Amon)                                                                        |   3  | NCL             |
 +----------------------------------------+------------------------------------------------------------------------------------------------------+------+-----------------+
@@ -296,6 +306,8 @@ A list of the datasets for which a CMORizers is available is provided in the fol
 +----------------------------------------+------------------------------------------------------------------------------------------------------+------+-----------------+
 | E-OBS                                  | tas, tasmin, tasmax, pr, psl (day, Amon)                                                             |   2  | Python          |
 +----------------------------------------+------------------------------------------------------------------------------------------------------+------+-----------------+
+| EN4                                    | thetao, so, tos, sos (Omon)                                                                          |   2  | Python          |
++----------------------------------------+------------------------------------------------------------------------------------------------------+------+-----------------+
 | Eppley-VGPM-MODIS                      | intpp (Omon)                                                                                         |   2  | Python          |
 +----------------------------------------+------------------------------------------------------------------------------------------------------+------+-----------------+
 | ERA5 [#note1]_                         | cl, clt, evspsbl, evspsblpot, mrro, pr, prsn, ps, psl, ptype, rls, rlds, rlns, rlus [#note2]_, rsds, |   3  | n/a             |
@@ -309,7 +321,7 @@ A list of the datasets for which a CMORizers is available is provided in the fol
 +----------------------------------------+------------------------------------------------------------------------------------------------------+------+-----------------+
 | ERA-Interim-Land                       | sm (Lmon)                                                                                            |   3  | Python          |
 +----------------------------------------+------------------------------------------------------------------------------------------------------+------+-----------------+
-| ESACCI-AEROSOL                         | abs550aer, od550aer, od550aerStderr, od550lt1aer, od870aer, od870aerStderr (aero)                    |   2  | NCL             |
+| ESACCI-AEROSOL                         | abs550aer, od550aer, od550aerStderr, od550lt1aer, od870aer, od870aerStderr (aero)                    |   2  | Python          |
 +----------------------------------------+------------------------------------------------------------------------------------------------------+------+-----------------+
 | ESACCI-BIOMASS                         | agb (Lyr, frequency=yr)                                                                              |   2  | Python          |
 +----------------------------------------+------------------------------------------------------------------------------------------------------+------+-----------------+
@@ -339,6 +351,8 @@ A list of the datasets for which a CMORizers is available is provided in the fol
 +----------------------------------------+------------------------------------------------------------------------------------------------------+------+-----------------+
 | ESACCI-SEA-SURFACE-SALINITY            | sos (Omon)                                                                                           |   2  | Python          |
 +----------------------------------------+------------------------------------------------------------------------------------------------------+------+-----------------+
+| ESACCI-SNOW                            | snc, snw (day)                                                                                       |   2  | Python          |
++----------------------------------------+------------------------------------------------------------------------------------------------------+------+-----------------+
 | ESACCI-SOILMOISTURE                    | sm (Eday, Lmon), smStderr (Eday)                                                                     |   2  | Python          |
 +----------------------------------------+------------------------------------------------------------------------------------------------------+------+-----------------+
 | ESACCI-SST                             | tos (Omon, Oday), tosStderr (Oday)                                                                   |   2  | Python          |
@@ -362,6 +376,8 @@ A list of the datasets for which a CMORizers is available is provided in the fol
 | GISTEMP                                | tasa (Amon)                                                                                          |   2  | Python          |
 +----------------------------------------+------------------------------------------------------------------------------------------------------+------+-----------------+
 | GLODAP                                 | dissic, ph, talk (Oyr)                                                                               |   2  | Python          |
++----------------------------------------+------------------------------------------------------------------------------------------------------+------+-----------------+
+| GLORYS12V1                             | uo, vo, thetao, so, zos, tob (Omon), siconc, sithick, siu, siv (SImon), thkcello (Ofx)               |   2  | Python          |
 +----------------------------------------+------------------------------------------------------------------------------------------------------+------+-----------------+
 | GLWD                                   | wetlandFrac (Emon)                                                                                   |   2  | Python          |
 +----------------------------------------+------------------------------------------------------------------------------------------------------+------+-----------------+
@@ -535,8 +551,6 @@ Instead, the CMORization is performed 'on the fly' when running a recipe.
 Native datasets can be hosted either under a dedicated project (usually done
 for native model output) or under project ``native6`` (usually done for native
 reanalysis/observational products).
-These projects are configured in the :ref:`config-developer file
-<esmvalcore:configure_native_models>`.
 
 A list of all currently supported native datasets is :ref:`provided here
 <esmvalcore:read_native_datasets>`.

@@ -35,6 +35,9 @@ This
 offers a good introduction to git branches, but it was written for
 BitBucket while we use GitHub, so replace the word BitBucket by GitHub
 whenever you read it.
+The first time you open a pull request,
+you will need to agree to our contributor license agreement:
+see :ref:`contributor_license_agreement`.
 
 It is recommended that you open a `draft pull
 request <https://github.blog/2019-02-14-introducing-draft-pull-requests/>`__
@@ -80,9 +83,9 @@ All pull requests
 ~~~~~~~~~~~~~~~~~
 
 - 🛠 :ref:`The pull request has a descriptive title <descriptive_pr_title>`
+- 🛠 :ref:`AI policy <ai_policy>` has been followed and any AI usage has been disclosed
 - 🛠 Code is written according to the :ref:`code quality guidelines <code_quality>`
 - 🛠 Documentation_ is available
-- 🛠 Tests_ run successfully
 - 🛠 The :ref:`list of authors <authors>` is up to date
 - 🛠 Changed dependencies are :ref:`added or removed correctly <dependencies>`
 - 🛠 The :ref:`checks shown below the pull request <pull_request_checks>` are successful
@@ -260,6 +263,11 @@ However, a pull request where the CircleCI/pre-commit tests are failing cannot b
 NCL
 ~~~
 
+.. warning::
+
+  Writing new NCL code is not recommended because the
+  `NCL interpreter <https://github.com/NCAR/ncl>`__ is no longer maintained.
+
 Because there is no standard best practices document for NCL, we use
 `PEP8 <https://www.python.org/dev/peps/pep-0008/>`__ for NCL code as
 well, with some minor adjustments to accommodate for differences in the
@@ -365,7 +373,8 @@ How to build and view the documentation
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Whenever you make a pull request or push new commits to an existing pull
-request, readthedocs will automatically build the documentation.
+request, `readthedocs <https://app.readthedocs.org/projects/esmvaltool/>`_ will
+automatically build the documentation.
 The link to the documentation will be shown in the list of checks below your
 pull request, click 'Details' behind the check
 ``docs/readthedocs.org:esmvaltool`` to preview the documentation.
@@ -386,9 +395,16 @@ or
    sphinx-build -Ea doc/sphinx/source/ doc/sphinx/build/
 
 to build it from scratch.
+
+Alternatively, the pixi task ``doc`` can be used:
+
+.. code-block:: bash
+
+   pixi run doc
+
 Make sure that your newly added documentation builds without warnings or
 errors and looks correctly formatted.
-CircleCI_ will build the documentation with the command
+readthedocs_ will build the documentation with the command
 
 .. code-block:: bash
 
@@ -419,15 +435,6 @@ To link to a section from the ESMValCore documentation from the reStructuredText
 For example, ``:ref:`esmvalcore:recipe``` to link to
 :ref:`esmvalcore:recipe`.
 
-There is a script that generates the navigation menu shown on the left when
-you view the documentation.
-This script is called
-`doc/sphinx/source/gensidebar.py <https://github.com/ESMValGroup/ESMValTool/blob/main/doc/sphinx/source/gensidebar.py>`_
-in the ESMValTool repository and it should be identical to
-`doc/gensidebar.py <https://github.com/ESMValGroup/ESMValCore/blob/main/doc/gensidebar.py>`_
-in the ESMValCore repository, or the sidebar will change when navigating from
-the ESMValTool documentation to the ESMValCore documentation and vice-versa.
-
 .. _tests:
 
 Tests
@@ -445,7 +452,7 @@ To see some of the results on CircleCI, you may need to log in.
 You can do so using your GitHub account.
 
 To run the tests on your own computer, go to the directory where the repository
-is cloned and run the command ``pytest``.
+is cloned and run the command ``pytest`` or ``pixi run test``.
 
 Have a look at :ref:`testing_recipes` for information on testing recipes.
 
@@ -508,33 +515,78 @@ of the dependency you want to add and any of its dependencies are
 with the
 `Apache 2.0 <https://github.com/ESMValGroup/ESMValTool/blob/main/LICENSE/>`_
 license that applies to the ESMValTool.
-Note that GPL version 2 license is considered incompatible with the Apache 2.0
-license, while the compatibility of GPL version 3 license with the Apache 2.0
-license is questionable.
+Permissively licensed dependencies (e.g. MIT, BSD, Apache 2.0) can be added,
+as can dependencies licensed under a weak copyleft license such as the LGPL or
+MPL 2.0.
+Because the R software ecosystem largely consists of packages licensed under
+the GPL family of licenses, R dependencies licensed under the GPL version 3 or
+the GPL version 2 or later can also be added.
+The combination of ESMValTool with a GPL-licensed dependency can only be
+distributed under the terms of the GPL version 3.
+Do not add dependencies licensed under the GPL version 2 only, because the Free
+Software Foundation considers it incompatible with Apache 2.0, or under
+licenses that are not open source, for example because they restrict
+commercial use or redistribution.
 See this `statement <https://www.apache.org/licenses/GPL-compatibility.html>`__
 by the authors of the Apache 2.0 license for more information.
+Please note that, for historical reasons, some existing functionality relies on
+dependencies that do not meet these requirements, including dependencies
+licensed under the GPL version 2 only and dependencies with licenses that
+restrict commercial use or redistribution.
 
 When adding or removing dependencies, please consider applying the changes in
-the following files:
+the following two locations in ``pyproject.toml``:
 
-- ``environment.yml``
-  contains dependencies that cannot be installed from
-  `PyPI <https://pypi.org/>`__
-- ``environment_osx.yml``
-  contains development dependencies for MacOSX. Should be the same as ``environment.yml``,
-  but currently without multi language support.
-- ``pyproject.toml``
-  contains all Python dependencies, regardless of their installation source
+- ``[project.optional-dependencies]``
+  the ``all`` item contains all dependencies needed to run the diagnostics
+  and CMORizer scripts, with the names used on `PyPI <https://pypi.org/>`__.
+- ``[tool.pixi.feature.all]``
+  the same list of dependencies as under ``[project.optional-dependencies]``,
+  but with the names used on `conda-forge <https://conda-forge.org/>`__.
+
+It is strongly preferred that those two lists are kept in sync, apart from
+differences in how packages are named. Run the command ``pixi lock --no-install``
+after making changes to the dependencies to update the ``pixi.lock`` file, which
+is used to make sure that the same versions of packages are installed for
+all ESMValTool developers.
+
+There is also a minimal set of dependencies that are required to run the example
+recipe ``examples/recipe_python.yml``. Please do not add new dependencies to
+this list unless they are really needed to support the core functionality of
+ESMValTool. These can be used by users who want to run ESMValTool with a minimal
+set of dependencies and want to manage which dependencies of diagnostics and/or
+CMORizer scripts get installed themselves. The minimal dependencies are listed
+in the following two locations in ``pyproject.toml``:
+
+- ``dependencies``
+  contains a minimal set of dependencies, those required to run the example
+  recipe, with the names used on `PyPI <https://pypi.org/>`__
+- ``[tool.pixi.dependencies]``
+  the same list of dependencies as under ``dependencies``, but with the names
+  used on `conda-forge <https://conda-forge.org/>`__
+
+It is strongly preferred that those two lists are kept in sync, apart from
+differences in how packages are named.
+
+In addition to the core dependencies mentioned above, there are further optional
+dependencies for diagnostics that need R or NCL. These are listed in the sections
+``[tool.pixi.feature.r]`` and ``[tool.pixi.feature.ncl]`` respectively.
+
+There are also three feature groups for development dependencies:
+
+- ``[tool.pixi.feature.dev]`` contains tools that are useful for development
+- ``[tool.pixi.feature.doc]`` contains tools that are needed to build the documentation
+- ``[tool.pixi.feature.test]`` contains tools that are needed to run the tests
 
 Note that packages may have a different name on
 `conda-forge <https://conda-forge.org/>`__ than on PyPI or CRAN.
 
-Several test jobs on CircleCI_ related to the installation of the tool will only
-run if you change the dependencies.
-These will be skipped for most pull requests.
+.. tip::
 
-When reviewing a pull request where dependencies are added or removed, always
-check that the changes have been applied in all relevant files.
+   When reviewing a pull request where dependencies are added or removed, always
+   check that the changes have been applied to both the PyPI and the conda-forge
+   dependencies and that the ``pixi.lock`` file has been updated by running
+   ``pixi lock`` after the changes were made.
 
 .. _pull_request_checks:
 

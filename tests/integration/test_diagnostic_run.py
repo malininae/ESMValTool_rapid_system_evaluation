@@ -15,12 +15,6 @@ def write_config_file(dirname):
     config_file = dirname / "config-user.yml"
     cfg = {
         "output_dir": str(dirname / "output_dir"),
-        "rootpath": {
-            "default": str(dirname / "input_dir"),
-        },
-        "drs": {
-            "CMIP5": "BADC",
-        },
         "log_level": "debug",
     }
     config_file.write_text(yaml.safe_dump(cfg, encoding=None))
@@ -57,21 +51,20 @@ SCRIPTS = [
     pytest.param(
         "diagnostic.ncl",
         marks=pytest.mark.skipif(
-            sys.platform == "darwin",
-            reason="ESMValTool ncl not supported on OSX",
+            shutil.which("ncl") is None,
+            reason="NCL is not installed",
         ),
     ),
     pytest.param(
         "diagnostic.R",
         marks=pytest.mark.skipif(
-            sys.platform == "darwin",
-            reason="ESMValTool R not supported on OSX",
+            shutil.which("Rscript") is None,
+            reason="R is not installed",
         ),
     ),
 ]
 
 
-@pytest.mark.installation
 @pytest.mark.parametrize("script_file", SCRIPTS)
 def test_diagnostic_run(tmp_path, script_file):
     local_script_file = Path(__file__).parent / script_file

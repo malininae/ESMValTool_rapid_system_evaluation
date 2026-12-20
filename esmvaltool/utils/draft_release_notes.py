@@ -21,6 +21,7 @@ import esmvaltool
 
 try:
     from github import Github
+    from github.Auth import Token
 except ImportError:
     print("Please `pip install pygithub`")
 
@@ -51,8 +52,8 @@ GITHUB_REPO = {
 TIMEZONE = ZoneInfo("CET")
 
 PREVIOUS_RELEASE = {
-    "esmvalcore": datetime.datetime(2025, 10, 16, 0, tzinfo=TIMEZONE),
-    "esmvaltool": datetime.datetime(2025, 10, 20, 0, tzinfo=TIMEZONE),
+    "esmvalcore": datetime.datetime(2026, 3, 10, 0, tzinfo=TIMEZONE),
+    "esmvaltool": datetime.datetime(2026, 3, 13, 0, tzinfo=TIMEZONE),
 }
 
 LABELS = {
@@ -62,6 +63,7 @@ LABELS = {
         "bug",  # important, keep at the top
         "api",
         "cmor",
+        "config",
         "containerization",
         "community",
         "dask",
@@ -72,6 +74,7 @@ LABELS = {
         "iris",
         "preprocessor",
         "release",
+        "issue introduced since last release",
         "testing",
         "UX",
         "variable derivation",
@@ -81,13 +84,16 @@ LABELS = {
         "backwards incompatible change",  # important, keep at the top
         "deprecated feature",  # important, keep at the top
         "bug",  # important, keep at the top
+        "broken recipe",  # important, keep at the top
         "community",
         "documentation",
         "diagnostic",
         "preprocessor",
         "observations",
+        "release",
         "testing",
         "installation",
+        "REF",
         "enhancement",  # uncategorized, keep at the bottom
     ),
 }
@@ -95,16 +101,28 @@ LABELS = {
 TITLES = {
     "backwards incompatible change": "Backwards incompatible changes",
     "deprecated feature": "Deprecations",
+    "broken recipe": "Broken or retired recipes",
     "bug": "Bug fixes",
     "cmor": "CMOR standard",
+    "config": "Configuration",
     "dask": "Computational performance improvements",
     "diagnostic": "Diagnostics",
     "fix for dataset": "Fixes for datasets",
     "observations": "Observational and re-analysis dataset support",
     "testing": "Automatic testing",
     "api": "Notebook API (experimental)",
+    "REF": "Rapid Evaluation Framework",
+    "issue introduced since last release": "Issues introduced since last release",
     "enhancement": "Improvements",
 }
+
+IGNORE_USERS = (
+    "pre-commit-ci[bot]",
+    "dependabot[bot]",
+    "github-actions[bot]",
+    "esmvalbot[bot]",
+)
+"""Ignore all PRs from specific users (e.g., bots)."""
 
 
 def draft_notes_since(project, previous_release_date=None, labels=None):
@@ -147,6 +165,8 @@ def draft_notes_since(project, previous_release_date=None, labels=None):
             not pull.merged
             or pull.merged_at.astimezone(TIMEZONE) < previous_release_date
         ):
+            continue
+        if pull.user.login in IGNORE_USERS:
             continue
         print(
             pull.updated_at.astimezone(TIMEZONE),
@@ -202,7 +222,7 @@ def format_notes(lines, version):
 
 
 def _get_pull_requests(project):
-    session = Github(GITHUB_API_KEY)
+    session = Github(auth=Token(GITHUB_API_KEY))
     repo = session.get_repo(GITHUB_REPO[project])
     pulls = repo.get_pulls(
         state="closed",

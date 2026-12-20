@@ -14,7 +14,8 @@ import numpy as np
 import yaml
 from cf_units import Unit
 from dask import array as da
-from esmvalcore.cmor.table import CMOR_TABLES
+from esmvalcore.cmor.table import get_tables
+from esmvalcore.config import CFG
 from iris.cube import Cube
 
 from esmvaltool import __file__ as esmvaltool_file
@@ -266,8 +267,8 @@ def fix_coords(
 def fix_var_metadata(cube, var_info):
     """Fix var metadata from CMOR table.
 
-    Sets var_name, long_name, standard_name and units
-    in accordance with CMOR standards from specific CMOR table.
+    Sets var_name, long_name, standard_name, units, and 'positive' attribute in
+    accordance with CMOR standards from specific CMOR table.
 
     Parameters
     ----------
@@ -291,6 +292,8 @@ def fix_var_metadata(cube, var_info):
     cube.var_name = var_info.short_name
     cube.long_name = var_info.long_name
     set_units(cube, var_info.units)
+    if var_info.positive:
+        cube.attributes["positive"] = var_info.positive
     return cube
 
 
@@ -314,7 +317,7 @@ def read_cmor_config(dataset):
     )
     with open(reg_path, encoding="utf-8") as file:
         cfg = yaml.safe_load(file)
-    cfg["cmor_table"] = CMOR_TABLES[cfg["attributes"]["project_id"]]
+    cfg["cmor_table"] = get_tables(CFG, cfg["attributes"]["project_id"])
     if "comment" not in cfg["attributes"]:
         cfg["attributes"]["comment"] = ""
     return cfg
@@ -367,7 +370,7 @@ def save_variable(cube, var, outdir, attrs, **kwargs):
     name_elements = [
         attrs["project_id"],
         attrs["dataset_id"],
-        attrs["modeling_realm"],
+        attrs["type"],
         attrs["version"],
         attrs["mip"],
         var,

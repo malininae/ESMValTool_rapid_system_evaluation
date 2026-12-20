@@ -523,14 +523,14 @@ def _create_scatterplot(
     for idx, _ in enumerate(x_data):
         if numbers_as_markers:
             axes.text(
-                x_data[idx],
-                y_data[idx],
+                x_data.iloc[idx],
+                y_data.iloc[idx],
                 x_data.index.get_level_values(-1)[idx],
                 size=7,
                 **scatter_kwargs,
             )
         else:
-            axes.scatter(x_data[idx], y_data[idx], **scatter_kwargs)
+            axes.scatter(x_data.iloc[idx], y_data.iloc[idx], **scatter_kwargs)
 
     # Regression line
     line_kwargs = {**kwargs, "linestyle": "-"}
@@ -565,8 +565,6 @@ def _create_pred_input_plot(
         vline_kwargs = {"color": "k", "linestyle": ":", "label": "Observation"}
     if vspan_kwargs is None:
         vspan_kwargs = {"color": "k", "alpha": 0.1}
-    x_pred = x_pred[0]
-    x_pred_error = x_pred_error[0]
     axes.axvline(x_pred, **vline_kwargs)
     axes.axvspan(x_pred - x_pred_error, x_pred + x_pred_error, **vspan_kwargs)
     return axes
@@ -635,6 +633,18 @@ def _create_regplot(
 
 def _get_pandas_cube(pandas_object):
     """Convert :mod:`pandas` object to cube and fix coordinates."""
+    # Make sure dtype of indices and columns is "object" (just like it used to
+    # be in Pandas < 3) because iris.pandas.as_cube cannot handle the new
+    # string dtype of Pandas <= 3. See
+    # https://pandas.pydata.org/pandas-docs/stable/whatsnew/v3.0.0.html#dedicated-string-data-type-by-default
+    # for details.
+    if pandas_object.index.dtype == "str":
+        pandas_object.index = pandas_object.index.astype("object")
+    if (
+        hasattr(pandas_object, "columns")
+        and pandas_object.columns.dtype == "str"
+    ):
+        pandas_object.columns = pandas_object.columns.astype("object")
     cube = iris.pandas.as_cube(pandas_object)
     for coord_name in ("index", "columns"):
         try:
@@ -1273,15 +1283,15 @@ def plot_individual_scatterplots(
                 label=group,
             )
             axes = _create_pred_input_plot(
-                pred_input_data["mean"][feature].values,
-                pred_input_data["error"][feature].values,
+                pred_input_data["mean"][feature].to_numpy()[0],
+                pred_input_data["error"][feature].to_numpy()[0],
                 axes,
             )
             axes = _create_pred_output_plot(
                 x_sub_data,
                 y_sub_data,
-                pred_input_data["mean"][feature].values,
-                pred_input_data["error"][feature].values,
+                pred_input_data["mean"][feature].to_numpy()[0],
+                pred_input_data["error"][feature].to_numpy()[0],
                 axes,
                 hline_kwargs={"color": colors[idx], "linestyle": ":"},
             )
@@ -1308,7 +1318,7 @@ def plot_individual_scatterplots(
                 attributes,
                 [feature, label],
                 caption=get_caption(attributes, feature, label, group=group),
-                plot_type="scatter",
+                plot_types=["scatter"],
             )
             with ProvenanceLogger(cfg) as provenance_logger:
                 provenance_logger.log(plot_path, provenance_record)
@@ -1405,8 +1415,8 @@ def plot_merged_scatterplots(
             axes = _create_pred_output_plot(
                 x_data,
                 y_data,
-                pred_input_data["mean"][feature].values,
-                pred_input_data["error"][feature].values,
+                pred_input_data["mean"][feature].to_numpy()[0],
+                pred_input_data["error"][feature].to_numpy()[0],
                 axes,
                 hline_kwargs={
                     "color": COLOR_COMBINED_GROUPS,
@@ -1426,8 +1436,8 @@ def plot_merged_scatterplots(
                 axes = _create_pred_output_plot(
                     x_data.loc[group],
                     y_data.loc[group],
-                    pred_input_data["mean"][feature].values,
-                    pred_input_data["error"][feature].values,
+                    pred_input_data["mean"][feature].to_numpy()[0],
+                    pred_input_data["error"][feature].to_numpy()[0],
                     axes,
                     hline_kwargs={"color": colors[idx], "linestyle": ":"},
                 )
@@ -1445,14 +1455,14 @@ def plot_merged_scatterplots(
                 axes = _create_pred_output_plot(
                     x_data.loc[group],
                     y_data.loc[group],
-                    pred_input_data["mean"][feature].values,
-                    pred_input_data["error"][feature].values,
+                    pred_input_data["mean"][feature].to_numpy()[0],
+                    pred_input_data["error"][feature].to_numpy()[0],
                     axes,
                     hline_kwargs={"color": colors[idx], "linestyle": ":"},
                 )
         axes = _create_pred_input_plot(
-            pred_input_data["mean"][feature].values,
-            pred_input_data["error"][feature].values,
+            pred_input_data["mean"][feature].to_numpy()[0],
+            pred_input_data["error"][feature].to_numpy()[0],
             axes,
         )
         set_plot_appearance(
@@ -1476,7 +1486,7 @@ def plot_merged_scatterplots(
             attributes,
             [feature, label],
             caption=get_caption(attributes, feature, label),
-            plot_type="scatter",
+            plot_types=["scatter"],
         )
         with ProvenanceLogger(cfg) as provenance_logger:
             provenance_logger.log(plot_path, provenance_record)
@@ -1596,8 +1606,8 @@ def plot_target_distributions(
             (y_lin, y_pdf) = target_pdf(
                 x_sub_data,
                 y_sub_data,
-                pred_input_data["mean"][feature].values,
-                pred_input_data["error"][feature].values,
+                pred_input_data["mean"][feature].to_numpy()[0],
+                pred_input_data["error"][feature].to_numpy()[0],
             )
 
             # Plots
@@ -1620,8 +1630,8 @@ def plot_target_distributions(
             (y_min, y_mean, y_max) = get_constraint(
                 x_sub_data,
                 y_sub_data,
-                pred_input_data["mean"][feature].values,
-                pred_input_data["error"][feature].values,
+                pred_input_data["mean"][feature].to_numpy()[0],
+                pred_input_data["error"][feature].to_numpy()[0],
                 confidence_level=cfg["confidence_level"],
             )
             y_error = np.max([y_max - y_mean, y_mean - y_min])
@@ -1674,7 +1684,7 @@ def plot_target_distributions(
                 f"{attributes[feature]['plot_title']}: Probability "
                 f"densitiy of {label}."
             ),
-            plot_type="probability",
+            plot_types=["probability"],
         )
         with ProvenanceLogger(cfg) as provenance_logger:
             provenance_logger.log(plot_path, provenance_record)
@@ -2009,9 +2019,8 @@ def get_constraint_from_df(
     label = training_data.y.columns[0]
     feature = training_data.x.columns[0]
     (x_data, y_data) = get_xy_data_without_nans(training_data, feature, label)
-    x_pred = pred_input_data["mean"][feature].values[0]
-    x_pred_error = pred_input_data["error"][feature].values[0]
-
+    x_pred = pred_input_data["mean"][feature].to_numpy()[0]
+    x_pred_error = pred_input_data["error"][feature].to_numpy()[0]
     # Calculate constraint
     constraint = get_constraint(
         x_data,

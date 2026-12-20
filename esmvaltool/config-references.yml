@@ -254,6 +254,10 @@ authors:
     name: Gettelman, Andrew
     institute: NCAR, USA
     orcid: https://orcid.org/0000-0002-8284-2599
+  ghosh_supriyo:
+    name: Ghosh, Supriyo
+    institute: BSC, Spain
+    orcid: https://orcid.org/0000-0003-0581-9907
   gier_bettina:
     name: Gier, Bettina
     institute: University of Bremen, Germany
@@ -322,6 +326,10 @@ authors:
     name: Juckes, Martin
     institute: BADC, UK
     orcid:
+  jury_martin:
+    name: Jury, Martin
+    institute: WEGC, Austria
+    orcid: https://orcid.org/0000-0003-0590-7843
   kadygrov_nikolay:
     name: Kadygrov, Nikolay
     institute: IPSL, France
@@ -355,6 +363,11 @@ authors:
     name: Krasting, John
     institute: NOAA, USA
     orcid: https://orcid.org/0000-0002-4650-9844
+  kroissenbrunner_thomas:
+    name: Kroissenbrunner, Thomas
+    institute: WEGC, Austria
+    github: thomaskroi1996
+    orcid:
   kuehbacher_birgit:
     name: Kuehbacher, Birgit
     institute: DLR, Germany
@@ -462,7 +475,7 @@ authors:
     name: Munday, Gregory
     institute: MetOffice, UK
     orcid: https://orcid.org/0000-0003-4750-9923
-    github: mo-gregmunday
+    github: gregrmunday
   nikulin_grigory:
     name: Nikulin, Grigory
     institute: SMHI, Sweden
@@ -537,11 +550,15 @@ authors:
     institute: DLR, Germany
     orcid:
     github: ellensarauer
+  schoenfeld_jurij:
+    name: Schönfeld, Jurij
+    institute: DLR, Germany
+    orcid: https://orcid.org/0009-0000-7453-9517
   schulze_kirsten:
     name: Schulze, Kirsten
     institute: Uni Bremen, Germany
     orcid:
-    github: kirsy05
+    github: kirsten-schulze
   serva_federico:
     name: Serva, Federico
     institute: CNR, Italy
@@ -647,6 +664,10 @@ authors:
     name: Bunzel, Felix
     institute: MPI-M, Germany
     orcid:
+  burke_eleanor:
+    name: Burke, Eleanor
+    institute: MetOffice, UK
+    orcid:
   charlton-perez_andrew:
     name: Charlton-Perez, Andrew
     institute: Univ. of Reading, UK
@@ -662,6 +683,10 @@ authors:
   dennis_john:
     name: Dennis, John
     institute: NCAR, USA
+    orcid:
+  edwards_john:
+    name: Edwards, John
+    institute: MetOffice, UK
     orcid:
   gillet_zoe:
     name: Gillet, Zoe
@@ -732,6 +757,10 @@ authors:
     name: Wyser, Klaus
     institute: SMHI, Sweden
     orcid:
+  xavier_prince:
+    name: Xavier, Prince
+    institute: MetOffice, UK
+    orcid: 0000-0002-1381-384X
   # Former developers
   braeu_melanie:
     name: Braeu, Melanie
@@ -781,6 +810,11 @@ authors:
     name: Loew, Alexander
     institute: LMU, Germany
     orcid:
+  mcquaid_aoife:
+    name: McQuaid, Aoife
+    institute: DLR, Germany
+    email: aoife.mcquaid@dlr.de
+    orcid: https://orcid.org/0009-0007-8644-5500
   neale_richard:
     name: Neale, Richard
     institute: NCAR, US
@@ -863,6 +897,7 @@ authors:
 
 projects:
   4c: EU H2020 project 4C
+  access-nri: ACCESS National Research Infrastructure, Australia
   applicate: EU Horizon 2020 Advanced prediction in polar regions and beyond
   c3s-magic: Copernicus Climate Change Service 34a Lot 2 (MAGIC) project
   climval: BMBF MiKlip Project ClimVal
@@ -881,11 +916,13 @@ projects:
   ipcc_ar6: IPCC AR6 WG1 contributions
   isenes3: EU H2020 Infrastructure for the European Network for Earth System Modelling - Phase 3
   primavera: EU H2020 project PRIMAVERA
+  preval: PREVAL ÖKS
   qa4ecv: QA4ECV
   russell_project: US Clivar, Ocean Carbon Biogeochemistry, ESGF, NOAA, NSF, NASA, US Antarctic program
   trr181: DFG Project TRR-181, Energy transfers in Atmosphere and Ocean
   ukesm: UKESM, UK Earth System Model project (NERC)
   usmile: ERC Synergy Grant USMILE
+
 
 
 realms:
