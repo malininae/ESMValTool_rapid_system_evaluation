@@ -1,11 +1,11 @@
 # ESMValTool
-# recipe_bc_extremes_txx.yml
+# recipe_region_tnn_analytics_ratio_boot.yml
 ---
 documentation:
 
-  title: GEVs 2021 BC heatwave
+  title: Variability ratio for the annual minimum temperature (TNn) in Alberta, Canada
 
-  description: This is a recipe for doing model evaluation for .
+  description: This is a recipe for doing model evaluation using the ratio of the modelled to reference standard deviation of detrended TNn, with bootstrapped uncertainty ranges. TNn is calculated over September-May (SONDJFMAM), so that each cold season is kept whole across the calendar year boundary.
 
   authors:
     - malinina_elizaveta
@@ -17,7 +17,7 @@ preprocessors:
       target_grid: 0.5x0.5
       lon_offset: 0.25
       lat_offset: 0.25
-      scheme: linear    
+      scheme: linear
     extract_shape:
       shapefile: Stone_regions_WRAF05_v4_1_Canada.shp
       method: contains
@@ -36,8 +36,9 @@ preprocessors:
       dimension: time
       method: linear
 
+
   preproc_era:
-    custom_order: True  
+    custom_order: True
     extract_shape:
       shapefile: Stone_regions_WRAF05_v4_1_Canada.shp
       method: contains
@@ -46,7 +47,7 @@ preprocessors:
         ID:
           - Alberta
     area_statistics:
-      operator: mean 
+      operator: mean
     extract_season:
       season: SONDJFMAM
     seasonal_statistics:
@@ -55,6 +56,7 @@ preprocessors:
     detrend:
       dimension: time
       method: linear
+
 
 datasets_cmip: &datasets_cmip
   - {dataset: ACCESS-CM2, institute: CSIRO-ARCCSS, ensemble: r(1:10)i1p1f1, grid: gn, start_year: 1956, end_year: 2032, exp: [historical, ssp245]}
@@ -82,7 +84,7 @@ datasets_cmip: &datasets_cmip
   - {dataset: FGOALS-g3, institute: CAS, ensemble: r3i1p1f1, grid: gn, start_year: 1940, end_year: 2016, exp: [historical, ssp245]}
   - {dataset: GFDL-ESM4, institute: NOAA-GFDL, ensemble: r1i1p1f1, grid: gr1, start_year: 1961, end_year: 2037, exp: [historical, ssp245]}
   - {dataset: GFDL-CM4, institute: NOAA-GFDL, ensemble: r1i1p1f1, grid: gr1, start_year: 1959, end_year: 2035, exp: [historical, ssp245]}
-  - {dataset: HadGEM3-GC31-LL, institution: MOHC, ensemble: r(1:5)i1p1f3, grid: gn, start_year: 1959, end_year: 2035, exp: [historical, ssp245]} 
+  - {dataset: HadGEM3-GC31-LL, institution: MOHC, ensemble: r(1:5)i1p1f3, grid: gn, start_year: 1959, end_year: 2035, exp: [historical, ssp245]}
   - {dataset: INM-CM4-8, institute: INM, ensemble: r1i1p1f1, grid: gr1, start_year: 1948, end_year: 2024, exp: [historical, ssp245]}
   - {dataset: INM-CM5-0, institute: INM, ensemble: r1i1p1f1, grid: gr1, start_year: 1952, end_year: 2028, exp: [historical, ssp245]}
   - {dataset: IPSL-CM6A-LR, institute: IPSL, ensemble: r(1:6)i1p1f1, grid: gr, start_year: 1937, end_year: 2013, exp: historical}
@@ -93,15 +95,15 @@ datasets_cmip: &datasets_cmip
   - {dataset: KACE-1-0-G, ensemble: r(1:3)i1p1f1, grid: gr, start_year: 1931, end_year: 2007, exp: historical}
   - {dataset: MIROC6, institute: MIROC, ensemble: r(1:50)i1p1f1, grid: gn, start_year: 1962, end_year: 2038, exp: [historical, ssp245]}
   - {dataset: MIROC-ES2L, institute: MIROC, ensemble: r1i1p1f2, grid: gn, start_year: 1960, end_year: 2036, exp: [historical, ssp245]}
-  - {dataset: MPI-ESM1-2-LR, institute: MPI-M, ensemble: r(1:49)i1p1f1, grid: gn, start_year: 1945, end_year: 2021, exp: [historical, ssp245]} 
-  - {dataset: MPI-ESM1-2-HR, ensemble: r(1:2)i1p1f1, grid: gn, start_year: 1944, end_year: 2020, exp: [historical, ssp245]} 
+  - {dataset: MPI-ESM1-2-LR, institute: MPI-M, ensemble: r(1:49)i1p1f1, grid: gn, start_year: 1945, end_year: 2021, exp: [historical, ssp245]}
+  - {dataset: MPI-ESM1-2-HR, ensemble: r(1:2)i1p1f1, grid: gn, start_year: 1944, end_year: 2020, exp: [historical, ssp245]}
   - {dataset: MRI-ESM2-0, institute: MRI, ensemble: r(1:5)i1p1f1, grid: gn, start_year: 1955, end_year: 2031, exp: [historical, ssp245]}
   - {dataset: NESM3, ensemble: r1i1p1f1, grid: gn, start_year: 1949, end_year: 2025, exp: [historical, ssp245]}
   - {dataset: NorESM2-LM, institute: NCC, ensemble: r(2:3)i1p1f1, grid: gn, start_year: 1975, end_year: 2051, exp: [historical, ssp245]}
   - {dataset: NorESM2-MM, institute: NCC, ensemble: r(1:2)i1p1f1, grid: gn, start_year: 1965, end_year: 2041, exp: [historical, ssp245]}
-  - {dataset: TaiESM1, institute: AS-RCEC, ensemble: r1i1p1f1, grid: gn, start_year: 1965, end_year: 2041, exp: [historical, ssp245]}  
-  - {dataset: UKESM1-0-LL, ensemble: r(1:4)i1p1f2, grid: gn, start_year: 1959, end_year: 2035, exp: [historical, ssp245]}  
-  - {dataset: UKESM1-0-LL, ensemble: r(9:12)i1p1f2, grid: gn, start_year: 1959, end_year: 2035, exp: [historical, ssp245]}  
+  - {dataset: TaiESM1, institute: AS-RCEC, ensemble: r1i1p1f1, grid: gn, start_year: 1965, end_year: 2041, exp: [historical, ssp245]}
+  - {dataset: UKESM1-0-LL, ensemble: r(1:4)i1p1f2, grid: gn, start_year: 1959, end_year: 2035, exp: [historical, ssp245]}
+  - {dataset: UKESM1-0-LL, ensemble: r(9:12)i1p1f2, grid: gn, start_year: 1959, end_year: 2035, exp: [historical, ssp245]}
   - {dataset: UKESM1-0-LL, ensemble: r(16:19)i1p1f2, grid: gn, start_year: 1959, end_year: 2035, exp: [historical, ssp245]}
 
 
@@ -111,35 +113,34 @@ dataset_era: &dataset_era
 
 diagnostics:
   analytics:
-    description: Figure for BC extremes
+    description: Variability ratio for the annual minimum temperature (TNn) in Alberta, Canada
     variables:
       txnx_all:
         short_name: tasmin
         mip: day
+        start_day: 1
+        start_month: 9
+        end_day: 1
+        end_month: 6
         project: CMIP6
         preprocessor: preproc_model
         additional_datasets: *datasets_cmip
-      reference: 
+      reference:
         short_name: tasmin
         mip: day
+        start_day: 1
+        start_month: 9
+        end_day: 1
+        end_month: 6
         preprocessor: preproc_era
         additional_datasets: *dataset_era
     scripts:
-      timeseries:
-        script: eccc_extremes/simple_timeseries.py
-        mpl_style: malinina24
-        color_style: malinina24
-        model_weighting: False
-        units: C
-        region: Alberta # needed for the figure title
-        var_label: TNn # needed for axis name
-        # figure_caption: '' 
       variability:
-        script: eccc_extremes/variability_evaluation.py
+        script: eccc_extremes/variability_evaluation_ratio_boot.py
         mpl_style: malinina24
         color_style: malinina24
         model_weighting: False
         units: C
         region: Alberta # needed for the figure title
         var_label: TNn # needed for axis name
-        # figure_caption: '' 
+        figure_caption: ''

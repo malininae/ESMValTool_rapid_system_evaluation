@@ -1,8 +1,8 @@
 documentation:
 
-  title: GEVs 2021 BC heatwave
+  title: Recipe preparing data for the seasonal cycle of the maximum temperature (tasmax) in Southern Quebec, Canada
 
-  description: This is a recipe for doing model evaluation for .
+  description: This is a recipe for preparing data for the seasonal cycle of the maximum temperature.
 
   authors:
     - malinina_elizaveta
@@ -109,7 +109,7 @@ dataset_era: &dataset_era
 
 diagnostics:
   analytics:
-    description: Figure for BC extremes
+    description: Preparing data for the seasonal cycle
     variables:
       models:
         short_name: tasmax

@@ -3,9 +3,9 @@
 ---
 documentation:
 
-  title: GEVs 2021 BC heatwave
+  title: Perkins Skill Score for the annual minimum temperature (TNn) anomalies in Alberta, Canada
 
-  description: This is a recipe for doing model evaluation for .
+  description: This is a recipe for doing model evaluation using the Perkins Skill Score. TNn is calculated over September-May (SONDJFMAM), so that each cold season is kept whole across the calendar year boundary.
 
   authors:
     - malinina_elizaveta
@@ -27,11 +27,11 @@ preprocessors:
           - Alberta
     area_statistics:
       operator: mean
-    # extract_season:
-    #   season: SONDJFMAM
-    # seasonal_statistics:
-    #   seasons: [SONDJFMAM]
-    #   operator: min
+    extract_season:
+      season: SONDJFMAM
+    seasonal_statistics:
+      seasons: [SONDJFMAM]
+      operator: min
     anomalies:
       period: full 
 
@@ -47,11 +47,11 @@ preprocessors:
           - Alberta
     area_statistics:
       operator: mean 
-    # extract_season:
-    #   season: SONDJFMAM
-    # seasonal_statistics:
-    #   seasons: [SONDJFMAM]
-    #   operator: min
+    extract_season:
+      season: SONDJFMAM
+    seasonal_statistics:
+      seasons: [SONDJFMAM]
+      operator: min
     anomalies:
       period: full 
 
@@ -110,15 +110,15 @@ dataset_era: &dataset_era
 
 diagnostics:
   analytics:
-    description: Figure for BC extremes
+    description: Perkins Skill Score for the annual minimum temperature (TNn) anomalies in Alberta, Canada
     variables:
       txnx_all:
         short_name: tasmin
         mip: day
         start_day: 1
-        start_month: 7
+        start_month: 9
         end_day: 1
-        end_month: 7
+        end_month: 6
         project: CMIP6
         preprocessor: preproc_model
         additional_datasets: *datasets_cmip
@@ -126,9 +126,9 @@ diagnostics:
         short_name: tasmin
         mip: day
         start_day: 1
-        start_month: 7
+        start_month: 9
         end_day: 1
-        end_month: 7
+        end_month: 6
         preprocessor: preproc_era
         additional_datasets: *dataset_era 
     scripts:
@@ -138,5 +138,5 @@ diagnostics:
         color_style: malinina24
         units: K
         region: Alberta # needed for the figure title
-        var_label: tasmin_ano # needed for axis name
-        bin_width: 0.5 # needed for the histogram bins
+        var_label: TNn_ano # needed for axis name
+        bin_width: 1 # needed for the histogram bins

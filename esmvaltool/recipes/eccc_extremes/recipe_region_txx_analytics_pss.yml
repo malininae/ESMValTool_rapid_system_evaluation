@@ -3,9 +3,9 @@
 ---
 documentation:
 
-  title: GEVs 2021 BC heatwave
+  title: Perkins Skill Score for the annual maximum temperature (TXx) anomalies in Alberta, Canada
 
-  description: This is a recipe for doing model evaluation for .
+  description: This is a recipe for doing model evaluation using the Perkins Skill Score.
 
   authors:
     - malinina_elizaveta
@@ -27,8 +27,8 @@ preprocessors:
           - Alberta
     area_statistics:
       operator: mean
-    # annual_statistics:
-    #   operator: max
+    annual_statistics:
+      operator: max
     anomalies:
       period: full
 
@@ -44,8 +44,8 @@ preprocessors:
           - Alberta
     area_statistics:
       operator: mean 
-    # annual_statistics:
-    #   operator: max
+    annual_statistics:
+      operator: max
     anomalies:
       period: full
 
@@ -109,7 +109,7 @@ dataset_era: &dataset_era
 
 diagnostics:
   analytics:
-    description: Figure for BC extremes
+    description: Perkins Skill Score for the annual maximum temperature (TXx) anomalies in Alberta, Canada
     variables:
       models:
         short_name: tasmax
@@ -129,5 +129,5 @@ diagnostics:
         color_style: malinina24
         units: K
         region: Alberta # needed for the figure title
-        var_label: tasmax_ano # needed for axis name
-        bin_width: 0.5 # needed for the histogram bins
+        var_label: TXx_ano # needed for axis name
+        bin_width: 1 # needed for the histogram bins

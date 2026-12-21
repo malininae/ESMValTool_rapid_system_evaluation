@@ -3,9 +3,9 @@
 ---
 documentation:
 
-  title: GEVs 2021 BC heatwave
+  title: Variability ratio for the annual maximum temperature (TXx) in Alberta, Canada
 
-  description: This is a recipe for doing model evaluation for .
+  description: This is a recipe for doing model evaluation using the ratio of the modelled to reference standard deviation of detrended TXx, with bootstrapped uncertainty ranges.
 
   authors:
     - malinina_elizaveta
@@ -111,7 +111,7 @@ dataset_era: &dataset_era
 
 diagnostics:
   analytics:
-    description: Figure for BC extremes
+    description: Variability ratio for the annual maximum temperature (TXx) in Alberta, Canada
     variables:
       txnx_all:
         short_name: tasmax
